@@ -1,0 +1,24 @@
+import { useEffect, useState } from "react";
+import { onAuthStateChanged, signInWithPopup, signOut, User } from "firebase/auth";
+import { auth, googleProvider } from "../firebase";
+
+export function useAuth() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (u) => {
+        setUser(u);
+        setLoading(false);
+      }),
+    []
+  );
+
+  return {
+    user,
+    loading,
+    signIn: () => signInWithPopup(auth, googleProvider),
+    logout: () => signOut(auth),
+  };
+}

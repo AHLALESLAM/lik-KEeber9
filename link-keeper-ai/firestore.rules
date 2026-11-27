@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/links/{linkId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['url', 'status', 'createdAt'])
+        && request.resource.data.url is string
+        && request.resource.data.url.size() < 2048
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+
+      // المستخدم يعدّل الوسوم فقط
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tags']);
+    }
+  }
+}
